@@ -20,3 +20,12 @@ export function getLibraryDir() {
 export function getDownloadsDir() {
   return path.join(DATA_DIR, getSecret("DOWNLOADS_SUBPATH") || DEFAULT_DOWNLOADS_SUBPATH);
 }
+
+// Sous-dossier de la bibliothèque où atterrissent les jeux hardlinkés depuis
+// qBittorrent (voir services/hardlink.js) — vide par défaut, donc directement à la
+// racine de la bibliothèque comme avant ce réglage. Reste à l'intérieur de
+// LIBRARY_SUBPATH (pas DATA_DIR) pour que ces jeux restent visibles/organisés dans
+// l'arborescence de la bibliothèque plutôt qu'ailleurs sur le montage /data.
+export function getHardlinkDestinationDir() {
+  return path.join(getLibraryDir(), getSecret("HARDLINK_DESTINATION_SUBPATH") || "");
+}

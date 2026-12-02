@@ -1,7 +1,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { db } from "../db/index.js";
-import { getLibraryDir, getDownloadsDir } from "../config/libraryPaths.js";
+import { getLibraryDir, getDownloadsDir, getHardlinkDestinationDir } from "../config/libraryPaths.js";
 import { isConfigured, listTorrents } from "./qbittorrent.js";
 import { findConfidentMatch } from "./titleMatch.js";
 
@@ -68,7 +68,7 @@ function linkOne(row, torrent) {
   }
 
   const folderName = sanitizeFolderName(row.game_title || torrent.name);
-  const destPath = path.join(getLibraryDir(), folderName);
+  const destPath = path.join(getHardlinkDestinationDir(), folderName);
   if (fs.existsSync(destPath)) {
     throw new Error(`"${folderName}" existe déjà dans la bibliothèque, lien ignoré.`);
   }
@@ -81,7 +81,10 @@ function linkOne(row, torrent) {
   }
 
   markLinked.run(row.id);
-  if (row.game_id) updateGame.run(folderName, row.game_id);
+  // Relatif à la bibliothèque (pas au sous-dossier de destination) : c'est la
+  // convention attendue pour import_path partout ailleurs dans l'app (scanner,
+  // détection Roms/<plateforme>...).
+  if (row.game_id) updateGame.run(path.relative(getLibraryDir(), destPath), row.game_id);
 }
 
 // Appelé périodiquement (voir server.js) : pour chaque grab en attente, cherche le

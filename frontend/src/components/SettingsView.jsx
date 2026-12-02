@@ -53,6 +53,12 @@ const SECTIONS = [
         type: "text",
         placeholder: "torrents/games",
       },
+      {
+        key: "HARDLINK_DESTINATION_SUBPATH",
+        label: "Sous-dossier de destination des jeux hardlinkés (relatif au dossier de la bibliothèque, optionnel)",
+        type: "text",
+        placeholder: "laisser vide = racine de la bibliothèque",
+      },
     ],
   },
   {
@@ -335,6 +341,15 @@ export function SettingsView({ category = "general" }) {
                   existe sur plusieurs plateformes (une version Game Boy Color et une version N64 du
                   même jeu, par exemple). Tout le reste est traité comme un jeu PC, selon la
                   métadonnée.
+                </p>
+              )}
+              {section.id === "stockage" && (
+                <p className="text-xs text-slate-500">
+                  Le sous-dossier de destination des jeux hardlinkés permet de les regrouper à part
+                  (ex: <code className="text-slate-400">Téléchargements</code>) plutôt que mélangés à
+                  la racine avec le reste de la bibliothèque — toujours à l'intérieur du dossier de
+                  la bibliothèque ci-dessus, donc toujours visible/scanné normalement. Créé
+                  automatiquement si besoin.
                 </p>
               )}
 
