@@ -39,14 +39,17 @@ async function login(url, username, password) {
         "ce réglage, puis réessaie."
     );
   }
-  if (!res.ok) throw new Error(`Connexion qBittorrent échouée : ${res.status}`);
-  const body = await res.text();
-  if (body !== "Ok.") throw new Error("Identifiants qBittorrent invalides");
-
+  // La présence du cookie de session est le seul signal de succès fiable sur toutes
+  // les versions : les versions récentes (vues en conditions réelles : qBittorrent
+  // répondant 204 No Content, corps vide) n'envoient plus le texte "Ok."/"Fails." du
+  // corps documenté pour les versions 4.1-4.6 — se fier à ce texte rejetait à tort un
+  // login qui avait pourtant réussi.
   const setCookie = res.headers.get("set-cookie");
   const cookie = setCookie?.split(";")[0];
-  if (!cookie) throw new Error("qBittorrent n'a renvoyé aucun cookie de session");
-  return cookie;
+  if (cookie) return cookie;
+
+  if (!res.ok) throw new Error(`Connexion qBittorrent échouée : ${res.status}`);
+  throw new Error("Identifiants qBittorrent invalides");
 }
 
 async function withSession(url, username, password, fn) {
