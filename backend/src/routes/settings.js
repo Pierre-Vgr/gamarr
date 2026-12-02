@@ -27,6 +27,7 @@ const EDITABLE_FIELDS = [
   "QBITTORRENT_URL",
   "QBITTORRENT_USERNAME",
   "QBITTORRENT_PASSWORD",
+  "QBITTORRENT_CATEGORY",
   "LIBRARY_SUBPATH",
   "DOWNLOADS_SUBPATH",
   "AUTO_SEARCH_ENABLED",
@@ -111,12 +112,14 @@ settingsRouter.post("/test/steam", async (req, res) => {
 });
 
 settingsRouter.post("/test/qbittorrent", async (req, res) => {
-  const { QBITTORRENT_URL, QBITTORRENT_USERNAME, QBITTORRENT_PASSWORD } = req.body;
+  const { QBITTORRENT_URL, QBITTORRENT_USERNAME, QBITTORRENT_PASSWORD, QBITTORRENT_CATEGORY } = req.body;
   if (!QBITTORRENT_URL || !QBITTORRENT_USERNAME || !QBITTORRENT_PASSWORD) {
     return res.json({ valid: false, message: "URL, utilisateur ou mot de passe manquant" });
   }
 
-  res.json(await testQbittorrentConnection(QBITTORRENT_URL, QBITTORRENT_USERNAME, QBITTORRENT_PASSWORD));
+  res.json(
+    await testQbittorrentConnection(QBITTORRENT_URL, QBITTORRENT_USERNAME, QBITTORRENT_PASSWORD, QBITTORRENT_CATEGORY)
+  );
 });
 
 settingsRouter.post("/test/storage", (req, res) => {

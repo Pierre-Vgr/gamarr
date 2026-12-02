@@ -98,10 +98,15 @@ export const api = {
       method: "POST",
       body: JSON.stringify({ STEAM_API_KEY: apiKey, STEAM_ID: steamId }),
     }),
-  testQbittorrent: (url, username, password) =>
+  testQbittorrent: (url, username, password, category) =>
     request("/settings/test/qbittorrent", {
       method: "POST",
-      body: JSON.stringify({ QBITTORRENT_URL: url, QBITTORRENT_USERNAME: username, QBITTORRENT_PASSWORD: password }),
+      body: JSON.stringify({
+        QBITTORRENT_URL: url,
+        QBITTORRENT_USERNAME: username,
+        QBITTORRENT_PASSWORD: password,
+        QBITTORRENT_CATEGORY: category,
+      }),
     }),
   testStorage: (librarySubpath, downloadsSubpath) =>
     request("/settings/test/storage", {

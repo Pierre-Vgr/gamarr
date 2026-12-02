@@ -117,6 +117,12 @@ const SECTIONS = [
       { key: "QBITTORRENT_URL", label: "URL du WebUI", type: "text", placeholder: "http://qbittorrent:8080" },
       { key: "QBITTORRENT_USERNAME", label: "Utilisateur", type: "text" },
       { key: "QBITTORRENT_PASSWORD", label: "Mot de passe", type: "password" },
+      {
+        key: "QBITTORRENT_CATEGORY",
+        label: "Catégorie (optionnel)",
+        type: "text",
+        placeholder: "gamarr",
+      },
     ],
   },
   {
@@ -188,7 +194,8 @@ export function SettingsView({ category = "general" }) {
         result = await api.testQbittorrent(
           form.QBITTORRENT_URL,
           form.QBITTORRENT_USERNAME,
-          form.QBITTORRENT_PASSWORD
+          form.QBITTORRENT_PASSWORD,
+          form.QBITTORRENT_CATEGORY
         );
       } else {
         result = await api.testProwlarr(form.PROWLARR_URL, form.PROWLARR_API_KEY);
@@ -372,6 +379,18 @@ export function SettingsView({ category = "general" }) {
                   téléchargement configuré ci-dessus — surtout pas un volume Docker séparé, même
                   pointant le même dossier : le hardlink échouerait quand même ("cross-device",
                   visible dans l'Historique en cas d'erreur).
+                </p>
+              )}
+
+              {section.id === "qbittorrent" && (
+                <p className="text-xs text-slate-500">
+                  La catégorie restreint les torrents que Gamarr regarde pour retrouver tes
+                  téléchargements (évite un faux-positif avec un torrent sans rapport présent dans
+                  la même instance qBittorrent). Elle doit correspondre exactement à celle que
+                  Prowlarr assigne réellement à ses téléchargements — réglée dans Prowlarr lui-même
+                  (Paramètres → Clients de téléchargement → ton client qBittorrent → Catégorie),
+                  pas ici : Gamarr ne peut pas l'imposer à Prowlarr au moment du grab. Laisse vide
+                  pour ne filtrer sur aucune catégorie (comportement par défaut).
                 </p>
               )}
 

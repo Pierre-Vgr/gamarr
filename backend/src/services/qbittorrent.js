@@ -57,16 +57,25 @@ async function withSession(url, username, password, fn) {
   return fn(cookie);
 }
 
-// Liste tous les torrents connus de qBittorrent (toutes catégories), avec leur nom,
-// progression et chemin de contenu — suffisant pour retrouver par titre une release
-// envoyée par Gamarr et vérifier si son téléchargement est terminé.
+// Liste les torrents connus de qBittorrent, avec leur nom, progression et chemin de
+// contenu — suffisant pour retrouver par titre une release envoyée par Gamarr et
+// vérifier si son téléchargement est terminé. Restreinte à QBITTORRENT_CATEGORY si
+// renseignée (voir settings.js) : Prowlarr n'expose aucun moyen de choisir la
+// catégorie par requête de grab (fixée une fois pour toutes dans ses propres réglages
+// Download Client), donc impossible de la lui imposer depuis Gamarr — mais filtrer ici
+// la liste des torrents regardés évite un faux-positif avec un téléchargement sans
+// rapport présent dans la même instance qBittorrent.
 export async function listTorrents() {
   const url = baseUrl();
   const username = getSecret("QBITTORRENT_USERNAME");
   const password = getSecret("QBITTORRENT_PASSWORD");
+  const category = getSecret("QBITTORRENT_CATEGORY");
 
   return withSession(url, username, password, async (cookie) => {
-    const res = await fetch(`${url}/api/v2/torrents/info`, { headers: { Cookie: cookie } });
+    const infoUrl = new URL(`${url}/api/v2/torrents/info`);
+    if (category) infoUrl.searchParams.set("category", category);
+
+    const res = await fetch(infoUrl, { headers: { Cookie: cookie } });
     if (!res.ok) throw new Error(`Liste des torrents qBittorrent échouée : ${res.status}`);
     const data = await res.json();
     return data.map((t) => ({
@@ -80,11 +89,23 @@ export async function listTorrents() {
   });
 }
 
-export async function testQbittorrentConnection(url, username, password) {
+export async function testQbittorrentConnection(url, username, password, category) {
   const cleanUrl = (url || "").replace(/\/$/, "");
   try {
-    await login(cleanUrl, username, password);
-    return { valid: true };
+    return await withSession(cleanUrl, username, password, async (cookie) => {
+      if (!category) return { valid: true };
+
+      // La catégorie n'existant pas encore dans qBittorrent n'est pas bloquant (elle
+      // peut être créée après coup), mais vaut la peine d'être signalé : sans elle,
+      // aucun torrent ne remontera jamais du filtre appliqué dans listTorrents().
+      const res = await fetch(`${cleanUrl}/api/v2/torrents/categories`, { headers: { Cookie: cookie } });
+      if (!res.ok) return { valid: true };
+      const categories = await res.json();
+      if (!categories[category]) {
+        return { valid: true, message: `Connecté, mais la catégorie "${category}" n'existe pas encore dans qBittorrent` };
+      }
+      return { valid: true };
+    });
   } catch (err) {
     return { valid: false, message: err.message };
   }
