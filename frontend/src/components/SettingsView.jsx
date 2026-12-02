@@ -360,7 +360,9 @@ export function SettingsView({ category = "general" }) {
 
               {section.id === "qbittorrent" && (
                 <p className="text-xs text-slate-500">
-                  Une fois configuré, les téléchargements envoyés depuis Gamarr sont surveillés et
+                  Pas de clé API pour qBittorrent : utilise l'identifiant et le mot de passe de ta
+                  session web qBittorrent (les mêmes que pour te connecter à son interface dans un
+                  navigateur). Une fois configuré, les téléchargements envoyés depuis Gamarr sont surveillés et
                   automatiquement hardlinkés vers la bibliothèque à la fin du téléchargement (statut
                   visible dans l'onglet Historique). Le montage{" "}
                   <code className="text-slate-400">/data</code> (lecture-écriture, voir section
