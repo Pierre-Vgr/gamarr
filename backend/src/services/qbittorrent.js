@@ -20,9 +20,25 @@ export function isConfigured() {
 async function login(url, username, password) {
   const res = await fetch(`${url}/api/v2/auth/login`, {
     method: "POST",
-    headers: { "Content-Type": "application/x-www-form-urlencoded" },
+    headers: {
+      "Content-Type": "application/x-www-form-urlencoded",
+      // qBittorrent exige que Referer (et/ou Origin) corresponde exactement au Host
+      // appelé (protection CSRF de son WebUI), sinon le login échoue silencieusement
+      // (body "Fails.") même avec des identifiants corrects — sans ces headers, c'était
+      // systématique, quels que soient les identifiants fournis.
+      Referer: url,
+      Origin: url,
+    },
     body: new URLSearchParams({ username, password }),
   });
+  if (res.status === 403) {
+    throw new Error(
+      "Accès bloqué (403) : qBittorrent bannit temporairement les IP après plusieurs " +
+        "échecs de connexion (réglage \"Ban client after consecutive failures\" dans " +
+        "Options > WebUI). Attends la fin du bannissement (quelques minutes) ou désactive " +
+        "ce réglage, puis réessaie."
+    );
+  }
   if (!res.ok) throw new Error(`Connexion qBittorrent échouée : ${res.status}`);
   const body = await res.text();
   if (body !== "Ok.") throw new Error("Identifiants qBittorrent invalides");
